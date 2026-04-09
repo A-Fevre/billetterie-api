@@ -228,6 +228,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      image-tag: ${{ steps.sha-tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
 
@@ -240,6 +242,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute short SHA tag
+        id: sha-tag
+        run: echo "tag=sha-$(echo ${{ github.sha }} | cut -c1-7)" >> $GITHUB_OUTPUT
 
       - name: Extract metadata
         id: meta
@@ -281,7 +287,7 @@ jobs:
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+          image-ref: ghcr.io/${{ github.repository }}:${{ needs.docker-build.outputs.image-tag }}
           format: sarif
           output: trivy-results.sarif
           severity: CRITICAL,HIGH
