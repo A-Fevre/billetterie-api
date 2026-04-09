@@ -14,13 +14,13 @@ class StoreEventRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'        => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'location'    => ['required', 'string', 'max:255'],
-            'date'        => ['required', 'date', 'after:now'],
-            'capacity'    => ['required', 'integer', 'min:1'],
+            'location' => ['required', 'string', 'max:255'],
+            'date' => ['required', 'date', 'after:now'],
+            'capacity' => ['required', 'integer', 'min:1'],
             'price_cents' => ['required', 'integer', 'min:0'],
-            'currency'    => ['sometimes', 'string', 'size:3'],
+            'currency' => ['sometimes', 'string', 'size:3'],
         ];
     }
 }

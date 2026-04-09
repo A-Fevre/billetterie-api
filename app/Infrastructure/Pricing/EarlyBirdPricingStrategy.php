@@ -7,8 +7,8 @@ use App\Domain\Pricing\PricingStrategyInterface;
 
 class EarlyBirdPricingStrategy implements PricingStrategyInterface
 {
-    private const DISCOUNT_RATE      = 0.80;
-    private const DAYS_BEFORE_EVENT  = 30;
+    private const DISCOUNT_RATE = 0.80;
+    private const DAYS_BEFORE_EVENT = 30;
 
     public function calculate(EventModel $event, int $quantity): int
     {

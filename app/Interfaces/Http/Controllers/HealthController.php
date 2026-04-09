@@ -11,17 +11,17 @@ class HealthController extends Controller
 {
     public function __invoke(): JsonResponse
     {
-        $db    = $this->checkDatabase();
+        $db = $this->checkDatabase();
         $redis = $this->checkRedis();
 
         $status = ($db && $redis) ? 'healthy' : 'degraded';
 
         return response()->json([
-            'status'   => $status,
+            'status' => $status,
             'database' => $db ? 'connected' : 'unavailable',
-            'redis'    => $redis ? 'connected' : 'unavailable',
-            'uptime'   => (int) (microtime(true) - LARAVEL_START),
-            'version'  => config('app.version', '1.0.0'),
+            'redis' => $redis ? 'connected' : 'unavailable',
+            'uptime' => (int) (microtime(true) - LARAVEL_START),
+            'version' => config('app.version', '1.0.0'),
         ], $status === 'healthy' ? 200 : 503);
     }
 

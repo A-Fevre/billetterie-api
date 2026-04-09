@@ -4,7 +4,7 @@ namespace App\Domain\Ticket;
 
 enum TicketType: string
 {
-    case STANDARD   = 'standard';
+    case STANDARD = 'standard';
     case EARLY_BIRD = 'early_bird';
-    case VIP        = 'vip';
+    case VIP = 'vip';
 }
