@@ -2,11 +2,11 @@
 
 namespace App\Interfaces\Http\Controllers;
 
+use App\Domain\Event\EventModel;
 use App\Domain\Event\EventRepositoryInterface;
 use App\Http\Controllers\Controller;
 use App\Interfaces\Http\Requests\StoreEventRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class EventController extends Controller
 {
@@ -33,9 +33,9 @@ class EventController extends Controller
     public function store(StoreEventRequest $request): JsonResponse
     {
         $event = $this->eventRepository->save(
-            new \App\Domain\Event\EventModel([
+            new EventModel([
                 ...$request->validated(),
-                'user_id'            => $request->user()->id,
+                'user_id' => $request->user()->id,
                 'capacity_remaining' => $request->validated('capacity'),
             ])
         );

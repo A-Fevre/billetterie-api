@@ -15,9 +15,9 @@ class PricingContext
     public static function forTicketType(TicketType $type): self
     {
         $strategy = match ($type) {
-            TicketType::EARLY_BIRD => new EarlyBirdPricingStrategy(),
-            TicketType::VIP        => new VIPPricingStrategy(),
-            TicketType::STANDARD   => new StandardPricingStrategy(),
+            TicketType::EARLY_BIRD => new EarlyBirdPricingStrategy,
+            TicketType::VIP => new VIPPricingStrategy,
+            TicketType::STANDARD => new StandardPricingStrategy,
         };
 
         return new self($strategy);
