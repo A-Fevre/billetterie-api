@@ -1,17 +1,42 @@
-FROM composer:2 AS composer
-
-FROM php:8.4-cli-alpine
-
-COPY --from=composer /usr/bin/composer /usr/bin/composer
+# ─── Stage 1 : dependencies ───────────────────────────────────────────────────
+FROM composer:2 AS deps
 
 WORKDIR /app
 
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --optimize-autoloader --no-scripts --no-interaction
+COPY composer*.json ./
+RUN composer install \
+    --no-dev \
+    --no-scripts \
+    --no-interaction \
+    --optimize-autoloader \
+    --prefer-dist
 
+# ─── Stage 2 : runtime ────────────────────────────────────────────────────────
+FROM php:8.4-fpm-alpine AS runtime
+
+RUN apk add --no-cache \
+    postgresql-client \
+    libpq-dev \
+    && docker-php-ext-install pdo pdo_pgsql opcache \
+    && rm -rf /var/cache/apk/*
+
+WORKDIR /var/www/html
+
+COPY composer*.json ./
+COPY --from=deps /app/vendor ./vendor
 COPY . .
-RUN php artisan config:cache || true
 
-EXPOSE 8000
+RUN cp .env.example .env \
+    && php artisan config:cache \
+    && php artisan route:cache \
+    && php artisan view:cache \
+    && rm .env
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup \
+    && chown -R appuser:appgroup /var/www/html/storage /var/www/html/bootstrap/cache
+
+USER appuser
+
+EXPOSE 9000
+
+CMD ["php-fpm"]
