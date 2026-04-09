@@ -1,0 +1,20 @@
+groups:
+  - name: billetterie
+    rules:
+      - alert: AppDown
+        expr: up{job="billetterie-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Billetterie API is down"
+          description: "The API has been unreachable for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: rate(laravel_tickets_total[5m]) == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No ticket activity detected"
+          description: "No tickets have been created in the last 5 minutes."
