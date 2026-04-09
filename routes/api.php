@@ -1,0 +1,21 @@
+<?php
+
+use App\Interfaces\Http\Controllers\EventController;
+use App\Interfaces\Http\Controllers\HealthController;
+use App\Interfaces\Http\Controllers\TicketController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/health', HealthController::class);
+
+Route::middleware('auth:sanctum')->group(function () {
+    // Events
+    Route::get('/events', [EventController::class, 'index']);
+    Route::get('/events/{id}', [EventController::class, 'show']);
+    Route::post('/events', [EventController::class, 'store']);
+    Route::delete('/events/{id}', [EventController::class, 'destroy']);
+
+    // Tickets
+    Route::post('/events/{eventId}/tickets/purchase', [TicketController::class, 'purchase']);
+    Route::get('/tickets/{id}', [TicketController::class, 'show']);
+    Route::post('/tickets/{id}/cancel', [TicketController::class, 'cancel']);
+});
