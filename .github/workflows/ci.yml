@@ -228,9 +228,13 @@ jobs:
       contents: read
       packages: write
     outputs:
-      image-ref: ghcr.io/${{ github.repository }}:run-${{ github.run_id }}
+      image-ref: ${{ steps.image-ref.outputs.value }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Compute lowercase image ref
+        id: image-ref
+        run: echo "value=ghcr.io/${GITHUB_REPOSITORY,,}:run-${{ github.run_id }}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
