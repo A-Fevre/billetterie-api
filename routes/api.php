@@ -11,11 +11,13 @@ Route::get('/health', HealthController::class);
 Route::get('/metrics', MetricsController::class);
 
 // Auth
-Route::post('/auth/register', [AuthController::class, 'register']);
-Route::post('/auth/login', [AuthController::class, 'login']);
+Route::middleware('throttle:auth')->group(function () {
+    Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::post('/auth/login', [AuthController::class, 'login']);
+});
 Route::middleware('auth:sanctum')->post('/auth/logout', [AuthController::class, 'logout']);
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
     // Events
     Route::get('/events', [EventController::class, 'index']);
     Route::get('/events/{id}', [EventController::class, 'show']);
@@ -23,7 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/events/{id}', [EventController::class, 'destroy']);
 
     // Tickets
-    Route::post('/events/{eventId}/tickets/purchase', [TicketController::class, 'purchase']);
+    Route::middleware('throttle:purchase')->post('/events/{eventId}/tickets/purchase', [TicketController::class, 'purchase']);
     Route::get('/tickets/{id}', [TicketController::class, 'show']);
     Route::post('/tickets/{id}/cancel', [TicketController::class, 'cancel']);
 });
