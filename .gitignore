@@ -1,4 +1,6 @@
 *.log
+/coverage
+coverage.xml
 .DS_Store
 .env
 .env.backup

@@ -21,6 +21,6 @@ class EarlyBirdPricingStrategy implements PricingStrategyInterface
 
     private function isEligible(EventModel $event): bool
     {
-        return $event->date->diffInDays(now()) >= self::DAYS_BEFORE_EVENT;
+        return $event->date->gt(now()->addDays(self::DAYS_BEFORE_EVENT));
     }
 }
