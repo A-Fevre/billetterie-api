@@ -232,6 +232,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Prepare lowercase image name
+        id: image
+        run: echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -274,7 +278,7 @@ jobs:
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1
         with:
-          image-ref: ${{ needs.docker-build.outputs.image-ref }}
+          image-ref: ghcr.io/${{ steps.image.outputs.name }}:latest
           format: table
           severity: CRITICAL,HIGH
           exit-code: '1'
