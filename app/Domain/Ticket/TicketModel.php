@@ -3,13 +3,21 @@
 namespace App\Domain\Ticket;
 
 use App\Domain\Event\EventModel;
+use Database\Factories\TicketModelFactory;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TicketModel extends Model
 {
+    /** @use HasFactory<TicketModelFactory> */
     use HasFactory;
+
+    protected static function newFactory(): Factory
+    {
+        return TicketModelFactory::new();
+    }
 
     protected $table = 'tickets';
 
