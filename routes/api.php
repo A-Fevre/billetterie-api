@@ -3,10 +3,12 @@
 use App\Interfaces\Http\Controllers\AuthController;
 use App\Interfaces\Http\Controllers\EventController;
 use App\Interfaces\Http\Controllers\HealthController;
+use App\Interfaces\Http\Controllers\MetricsController;
 use App\Interfaces\Http\Controllers\TicketController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
+Route::get('/metrics', MetricsController::class);
 
 // Auth
 Route::post('/auth/register', [AuthController::class, 'register']);

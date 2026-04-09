@@ -1,0 +1,57 @@
+{
+  "title": "Billetterie API",
+  "uid": "billetterie-api",
+  "schemaVersion": 38,
+  "panels": [
+    {
+      "id": 1,
+      "title": "API Up",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "up{job=\"billetterie-api\"}",
+          "legendFormat": "Status"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Total Tickets",
+      "type": "stat",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "laravel_tickets_total",
+          "legendFormat": "Tickets"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Total Events",
+      "type": "stat",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "laravel_events_total",
+          "legendFormat": "Events"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Tickets over time",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 4, "w": 24, "h": 8 },
+      "targets": [
+        {
+          "expr": "laravel_tickets_total",
+          "legendFormat": "Tickets"
+        }
+      ]
+    }
+  ],
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": "30s"
+}
