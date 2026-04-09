@@ -14,7 +14,7 @@ class SendTicketConfirmationEmail implements ShouldQueue
     {
         Log::info('Sending ticket confirmation email', [
             'ticket_id' => $event->ticket->id,
-            'user_id'   => $event->ticket->user_id,
+            'user_id' => $event->ticket->user_id,
         ]);
 
         // Mail::to($event->ticket->user)->send(new TicketConfirmationMail($event->ticket));

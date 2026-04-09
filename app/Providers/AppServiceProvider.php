@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Application\Events\TicketCancelled;
 use App\Application\Events\TicketPurchased;
 use App\Application\Listeners\DecrementEventCapacity;
 use App\Application\Listeners\GenerateTicketQrCode;

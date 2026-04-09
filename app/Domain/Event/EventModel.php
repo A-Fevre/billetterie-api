@@ -27,7 +27,7 @@ class EventModel extends Model
     ];
 
     protected $casts = [
-        'date'         => 'datetime',
+        'date' => 'datetime',
         'is_published' => 'boolean',
     ];
 

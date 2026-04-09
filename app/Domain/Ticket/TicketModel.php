@@ -27,8 +27,8 @@ class TicketModel extends Model
 
     protected $casts = [
         'expires_at' => 'datetime',
-        'status'     => TicketStatus::class,
-        'type'       => TicketType::class,
+        'status' => TicketStatus::class,
+        'type' => TicketType::class,
     ];
 
     public function event(): BelongsTo
