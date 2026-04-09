@@ -26,17 +26,15 @@ COPY composer*.json ./
 COPY --from=deps /app/vendor ./vendor
 COPY . .
 
-RUN cp .env.example .env \
-    && php artisan config:cache \
-    && php artisan route:cache \
-    && php artisan view:cache \
-    && rm .env
-
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup \
     && chown -R appuser:appgroup /var/www/html/storage /var/www/html/bootstrap/cache
+
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
 USER appuser
 
 EXPOSE 9000
 
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["php-fpm"]
