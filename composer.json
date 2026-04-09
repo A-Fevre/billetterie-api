@@ -36,6 +36,9 @@
         "lint": "./vendor/bin/pint --test",
         "lint:fix": "./vendor/bin/pint",
         "analyse": "./vendor/bin/phpstan analyse --memory-limit=256M",
+        "test:unit": "@php artisan test --testsuite=Unit",
+        "test:feature": "@php artisan test --testsuite=Feature",
+        "test:coverage": "@php artisan test --coverage --coverage-clover=coverage.xml --min=70",
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
