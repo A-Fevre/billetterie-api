@@ -172,7 +172,7 @@ jobs:
           name: coverage-report
 
       - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@master
+        uses: SonarSource/sonarcloud-github-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -228,7 +228,7 @@ jobs:
       contents: read
       packages: write
     outputs:
-      image-tag: ${{ steps.meta.outputs.version }}
+      image-ref: ghcr.io/${{ github.repository }}:run-${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
 
@@ -248,8 +248,9 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=sha,prefix=sha-
+            type=raw,value=run-${{ github.run_id }}
             type=ref,event=branch
+            type=ref,event=pr
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v5
@@ -280,9 +281,9 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@0.28.0
         with:
-          image-ref: ghcr.io/${{ github.repository }}:${{ needs.docker-build.outputs.image-tag }}
+          image-ref: ${{ needs.docker-build.outputs.image-ref }}
           format: sarif
           output: trivy-results.sarif
           severity: CRITICAL,HIGH
