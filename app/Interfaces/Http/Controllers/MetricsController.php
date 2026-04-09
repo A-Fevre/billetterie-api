@@ -2,6 +2,7 @@
 
 namespace App\Interfaces\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
