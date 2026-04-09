@@ -24,10 +24,10 @@ class TicketController extends Controller
     {
         try {
             $command = new PurchaseTicketCommand(
-                eventId:         $eventId,
-                userId:          $request->user()->id,
-                ticketType:      $request->validated('type'),
-                quantity:        $request->validated('quantity'),
+                eventId: $eventId,
+                userId: $request->user()->id,
+                ticketType: $request->validated('type'),
+                quantity: $request->validated('quantity'),
                 paymentIntentId: $request->validated('payment_intent_id'),
             );
 

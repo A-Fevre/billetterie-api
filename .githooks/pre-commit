@@ -1,0 +1,13 @@
+#!/bin/sh
+
+echo "Running Laravel Pint (formatter check)..."
+./vendor/bin/pint --test
+
+if [ $? -ne 0 ]; then
+    echo ""
+    echo "Pint found formatting issues. Run 'composer lint:fix' to fix them."
+    exit 1
+fi
+
+echo "Pint check passed."
+exit 0
