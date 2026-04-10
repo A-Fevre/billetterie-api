@@ -1,5 +1,6 @@
 .git
 .github
+bootstrap/cache/*.php
 .githooks
 node_modules
 vendor
