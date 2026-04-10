@@ -19,7 +19,7 @@ class MetricsController extends Controller
 
         $metrics[] = '# HELP laravel_cache_hits_total Total cache hits';
         $metrics[] = '# TYPE laravel_cache_hits_total counter';
-        $metrics[] = 'laravel_cache_hits_total '.Cache::get('metrics.cache_hits', 0);
+        $metrics[] = 'laravel_cache_hits_total '.$this->cacheHits();
 
         $metrics[] = '# HELP laravel_db_connections_total Current DB connection count';
         $metrics[] = '# TYPE laravel_db_connections_total gauge';
@@ -38,6 +38,15 @@ class MetricsController extends Controller
             200,
             ['Content-Type' => 'text/plain; version=0.0.4']
         );
+    }
+
+    private function cacheHits(): int
+    {
+        try {
+            return (int) Cache::get('metrics.cache_hits', 0);
+        } catch (\Throwable) {
+            return 0;
+        }
     }
 
     private function dbConnectionCount(): int
