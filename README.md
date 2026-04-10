@@ -1,58 +1,303 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Billetterie API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST de gestion de billetterie avec paiement Stripe, construite avec Laravel 13.
 
-## About Laravel
+![CI](https://github.com/A-Fevre/billetterie-api/actions/workflows/ci.yml/badge.svg)
+![Coverage](https://img.shields.io/badge/coverage-89%25-brightgreen)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Contexte & choix d'architecture globale
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Ce projet est structuré en **monolithe sur deux repos séparés** (back-end Laravel + front-end Next.js). Ce choix s'oppose délibérément à une architecture microservices pour les raisons suivantes :
 
-## Learning Laravel
+- Les microservices nécessitent plus de personnel, plus d'expertise et sont significativement plus complexes à débugger.
+- Un microservice cohérent implique des bases de données séparées, un serveur de logs centralisé (ELK, Loki) et une infrastructure réseau dédiée — overhead injustifié pour un projet de cette taille.
+- Deux repos distincts offrent une séparation claire des responsabilités tout en conservant la simplicité opérationnelle d'un monolithe.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+La stack **Laravel + Next.js** a été choisie car ce sont des technologies éprouvées que j'utilise au quotidien, avec un écosystème mature, une documentation exhaustive et des solutions robustes pour la mise en production.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Stack technique
 
-## Agentic Development
+| Outil | Rôle | Justification |
+|---|---|---|
+| **Laravel 13** | Framework PHP | Conventions solides, injection de dépendances native, ORM Eloquent |
+| **PostgreSQL 16** | Base de données | ACID, types natifs (enum, jsonb), adapté à la gestion de tickets |
+| **Redis 7** | Cache | Sessions et cache applicatif rapides |
+| **PHP-FPM 8.4** | Serveur applicatif | Performant, non-bloquant pour les workers Nginx |
+| **Nginx** | Reverse proxy HTTP | Sert les assets statiques, forward FastCGI vers PHP-FPM |
+| **Docker + Compose** | Conteneurisation | Environnement reproductible dev/prod |
+| **GitHub Actions** | CI/CD | Natif GitHub, gratuit pour repos publics, parallélisme natif |
+| **Trivy** | Scan de vulnérabilités | Open source, supporte Docker et dépendances — plus challengeant que Dependabot |
+| **SonarCloud** | Analyse statique | Gratuit pour repos publics, Quality Gate intégré aux PRs |
+| **Prometheus/Grafana** | Monitoring | Stack open source, métriques exposées via `/api/metrics` |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
+
+## Lancer le projet en local
+
+> **Note** : Le Docker a été mis en place en fin de projet. Pour le développement quotidien, faire tourner l'application directement en local est préférable — cela évite de devoir reconstruire le conteneur et reset les volumes à chaque modification.
+
+### Prérequis
+
+- Docker + Docker Compose
+- Copier `.env.example` en `.env` et renseigner les valeurs
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+cp .env.example .env
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Démarrage
 
-## Contributing
+```bash
+docker compose up --build
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+L'application est disponible sur **http://localhost**.
 
-## Code of Conduct
+### Migrations
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+docker compose exec app php artisan migrate
+```
 
-## Security Vulnerabilities
+### Arrêt et reset complet
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+docker compose down -v   # supprime aussi les volumes (données)
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Lancer les tests
+
+Les tests couvrent **89% du code** (seuil minimum requis : 70%). La couverture vise la qualité plutôt que la quantité — un test sans assertion pertinente n'apporte rien.
+
+Des **factories** sont en place pour générer des jeux de données cohérents dans les tests d'intégration, sans dépendre de seeders fragiles.
+
+```bash
+# Tous les tests
+composer test
+
+# Tests unitaires uniquement
+composer test:unit
+
+# Tests d'intégration uniquement
+composer test:feature
+
+# Avec rapport de couverture (seuil minimum : 70%)
+composer test:coverage
+```
+
+---
+
+## Qualité de code automatisée
+
+Un **pre-commit hook** (`.githooks/pre-commit`) lance automatiquement le linter et le formatter avant chaque commit. Cela garantit qu'aucune erreur de style ni d'analyse statique ne passe dans l'historique Git.
+
+- **Laravel Pint** : formatter PHP (PSR-12)
+- **Larastan** (PHPStan) : analyse statique niveau 5
+- **SonarCloud** : Quality Gate dans le pipeline CI (bugs, code smells, duplication)
+
+---
+
+## Architecture
+
+```
+app/
+├── Domain/              # Entités, interfaces, règles métier pures
+│   ├── Event/           # EventModel, EventRepositoryInterface
+│   ├── Ticket/          # TicketModel, TicketRepositoryInterface, TicketStatus, TicketType
+│   └── Pricing/         # PricingStrategyInterface
+│
+├── Application/         # Cas d'usage (commandes, services, events)
+│   ├── PurchaseTicket/  # PurchaseTicketService, PurchaseTicketCommand
+│   ├── CancelTicket/    # CancelTicketService
+│   ├── Events/          # TicketPurchased, TicketCancelled
+│   └── Listeners/       # Handlers des domain events
+│
+├── Infrastructure/      # Implémentations concrètes
+│   ├── Persistence/     # EloquentEventRepository, EloquentTicketRepository
+│   └── Pricing/         # StandardPricingStrategy, EarlyBirdPricingStrategy, VIPPricingStrategy
+│
+└── Interfaces/          # Couche HTTP
+    └── Http/
+        ├── Controllers/ # AuthController, EventController, TicketController, HealthController, MetricsController
+        └── Requests/    # Form Requests (validation)
+```
+
+L'architecture suit les principes de la **Clean Architecture** : le domaine ne dépend de rien, l'application dépend du domaine, l'infrastructure implémente les interfaces du domaine.
+
+---
+
+## Design Patterns
+
+### 1. Repository Pattern
+
+**Où** : `app/Domain/Event/EventRepositoryInterface.php`, `app/Domain/Ticket/TicketRepositoryInterface.php`  
+**Implémentations** : `EloquentEventRepository`, `EloquentTicketRepository`
+
+**Pourquoi** : les interfaces et les repositories vont de pair — ils permettent de ne jamais toucher directement la base de données dans les services. Le service dépend de l'interface, pas d'Eloquent. En test, on substitue un mock sans modifier le code métier. C'est plus propre et suit les bonnes pratiques SOLID (Dependency Inversion).
+
+```php
+// En prod : liaison dans AppServiceProvider
+$this->app->bind(EventRepositoryInterface::class, EloquentEventRepository::class);
+
+// En test : mock injecté directement
+$repo = $this->createMock(EventRepositoryInterface::class);
+$service = new PurchaseTicketService($repo, ...);
+```
+
+### 2. Strategy Pattern
+
+**Où** : `app/Infrastructure/Pricing/`, `app/Domain/Pricing/PricingStrategyInterface.php`  
+**Stratégies** : `StandardPricingStrategy`, `EarlyBirdPricingStrategy` (-20% si événement > 30j), `VIPPricingStrategy` (+50%)
+
+**Pourquoi** : chaque algorithme de calcul de prix est isolé, testable indépendamment, extensible sans modifier le service. `PurchaseTicketService` sélectionne la stratégie selon le `TicketType` via une Factory.
+
+```php
+$strategy = PricingStrategyFactory::make($command->ticketType, $event);
+$ticket->price_cents = $strategy->calculate($event->price_cents);
+```
+
+### 3. Observer Pattern (Domain Events)
+
+**Où** : `app/Application/Events/TicketPurchased.php`, `app/Application/Events/TicketCancelled.php`  
+**Listeners** : `app/Application/Listeners/`
+
+**Pourquoi** : éviter la redondance de calls à chaque achat. Sans Observer, `PurchaseTicketService` devrait appeler explicitement l'envoi d'email, la génération de facture, la génération du QR code — et chaque nouveau besoin modifierait le service. Avec les domain events, le service dispatche un seul événement et les listeners s'en occupent indépendamment.
+
+```php
+event(new TicketPurchased($ticket)); // le service ne connaît pas les listeners
+```
+
+### 4. Command Pattern
+
+**Où** : `app/Application/PurchaseTicket/PurchaseTicketCommand.php`
+
+**Pourquoi** : encapsuler les paramètres d'un cas d'usage dans un objet immuable. Rend l'intention explicite, facilite la validation et le logging.
+
+### 5. Middleware / Chain of Responsibility
+
+**Où** : `routes/api.php`, `app/Http/Middleware/`
+
+**Pourquoi** : chaîner auth → rate limiting → handler. Chaque middleware est testable indépendamment, modifiable sans toucher aux controllers.
+
+---
+
+## Pipeline CI/CD
+
+```
+Push / PR
+    │
+    ├── [Parallèle]
+    │   ├── Lint & Static Analysis (Pint + Larastan)
+    │   ├── Unit Tests + Coverage (seuil 70%)
+    │   ├── Integration Tests (PostgreSQL container)
+    │   ├── Security Scan (composer audit)
+    │   └── SonarCloud Analysis
+    │
+    ├── [Séquentiel — needs: lint, tests]
+    │   └── Build Application
+    │
+    ├── [Séquentiel — needs: build]
+    │   └── Build Docker Image → push sur ghcr.io
+    │
+    └── [Séquentiel — needs: docker-build]
+        └── Trivy vulnerability scan (CRITICAL/HIGH = échec)
+
+Merge sur main → CD Staging (image :staging sur ghcr.io)
+workflow_dispatch  → CD Production (image :latest sur ghcr.io)
+```
+
+---
+
+## Monitoring
+
+L'application expose deux endpoints de monitoring :
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | État de l'app, de la DB et de Redis (200 healthy / 503 degraded) |
+| `GET /api/metrics` | Métriques au format Prometheus (text/plain) |
+
+La stack Prometheus + Grafana est disponible localement via :
+
+```bash
+docker compose -f docker-compose.monitoring.yml up
+```
+
+Dashboard Grafana sur http://localhost:3000 (admin/admin).
+
+---
+
+## Infrastructure as Code
+
+### Pourquoi non réalisé
+
+Terraform, Ansible et LocalStack n'ont pas été mis en place dans ce projet. Voici la justification honnête :
+
+- **Projet solo** : Terraform et Ansible ont leur valeur dans un contexte d'équipe ou d'infrastructure partagée. Sur un projet solo, l'overhead de configuration et de maintenance dépasse largement le bénéfice.
+- **Pas de serveur cible** : sans serveur cloud accessible (coût, carte bancaire requise même pour le free tier), Terraform n'a pas de cible concrète sur laquelle s'appliquer.
+- **LocalStack** simule AWS localement mais reste complexe à configurer correctement — le temps investi n'était pas justifié pour ce projet.
+
+Ce sont des découvertes intéressantes, mais ce ne sont pas des outils que j'utiliserais seul sur un projet personnel.
+
+### Ce qui aurait été mis en place
+
+**Terraform** (provider AWS, cible ECS Fargate + RDS + ElastiCache) :
+```hcl
+# Coût estimé : ~25$/mois (eu-west-3)
+resource "aws_ecs_service" "billetterie" { ... }
+resource "aws_db_instance" "postgres" { instance_class = "db.t4g.micro", ... }
+```
+- `terraform plan` sur chaque PR (preview des changements dans le pipeline CI)
+- State distant dans S3 + DynamoDB pour le locking
+
+**Ansible** :
+- Playbook : pull image `ghcr.io`, `docker compose up`, migrations
+- Rôles `nginx`, `app`, `monitoring` — idempotent par construction
+
+### Workaround actuel
+
+Le pipeline CD publie l'image sur GitHub Container Registry (`ghcr.io`). Sur un serveur cible, le déploiement se résume à :
+
+```bash
+docker pull ghcr.io/a-fevre/billetterie-api:staging
+docker compose up -d
+```
+
+---
+
+## Stratégie de rollback
+
+En cas de déploiement défaillant :
+
+```bash
+# 1. Identifier le tag précédent
+docker images ghcr.io/a-fevre/billetterie-api --format "{{.Tag}}"
+
+# 2. Redéployer le tag précédent
+docker pull ghcr.io/a-fevre/billetterie-api:staging-<sha-précédent>
+docker tag ghcr.io/a-fevre/billetterie-api:staging-<sha-précédent> billetterie-api:current
+docker compose up -d
+
+# 3. Ou via GitHub Actions : re-déclencher le workflow sur le commit précédent
+gh run rerun <run-id>
+```
+
+Chaque image est taguée avec le SHA du commit (`staging-abc1234`), ce qui garantit une traçabilité complète et un rollback à n'importe quel état précédent.
+
+---
+
+## Sécurité
+
+- Utilisateur non-root dans le conteneur Docker
+- Aucun secret dans le `Dockerfile` ou les fichiers commités
+- `.env` gitignore, `.env.example` sans valeurs sensibles
+- Rate limiting sur les routes auth (`throttle:auth`) et achat (`throttle:purchase`)
+- `composer audit` dans le pipeline CI
+- **Trivy** : choisi à la place de Dependabot (trop simple à mettre en place) pour le challenge — supporte le scan d'images Docker en plus des dépendances, bloquant sur CRITICAL/HIGH
+- Dependabot activé en complément pour les alertes automatiques
