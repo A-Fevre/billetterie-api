@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Interfaces\Http\Requests\PurchaseTicketRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 use RuntimeException;
 
 class TicketController extends Controller
@@ -20,6 +21,30 @@ class TicketController extends Controller
         private TicketRepositoryInterface $ticketRepository,
     ) {}
 
+    #[OA\Post(
+        path: '/events/{eventId}/tickets/purchase',
+        summary: 'Purchase a ticket for an event',
+        security: [['sanctum' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['type', 'quantity', 'payment_intent_id'],
+                properties: [
+                    new OA\Property(property: 'type', type: 'string', enum: ['standard', 'early_bird', 'vip'], example: 'standard'),
+                    new OA\Property(property: 'quantity', type: 'integer', example: 2),
+                    new OA\Property(property: 'payment_intent_id', type: 'string', example: 'pi_3abc123'),
+                ]
+            )
+        ),
+        tags: ['Tickets'],
+        parameters: [
+            new OA\Parameter(name: 'eventId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 201, description: 'Ticket purchased'),
+            new OA\Response(response: 422, description: 'Purchase failed'),
+        ]
+    )]
     public function purchase(PurchaseTicketRequest $request, int $eventId): JsonResponse
     {
         try {
@@ -39,6 +64,19 @@ class TicketController extends Controller
         }
     }
 
+    #[OA\Get(
+        path: '/tickets/{id}',
+        summary: 'Get a ticket',
+        security: [['sanctum' => []]],
+        tags: ['Tickets'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Ticket details'),
+            new OA\Response(response: 404, description: 'Ticket not found'),
+        ]
+    )]
     public function show(int $id, Request $request): JsonResponse
     {
         $ticket = $this->ticketRepository->findById($id);
@@ -50,6 +88,19 @@ class TicketController extends Controller
         return response()->json($ticket->load('event'));
     }
 
+    #[OA\Post(
+        path: '/tickets/{id}/cancel',
+        summary: 'Cancel a ticket',
+        security: [['sanctum' => []]],
+        tags: ['Tickets'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Ticket cancelled'),
+            new OA\Response(response: 422, description: 'Cancellation failed'),
+        ]
+    )]
     public function cancel(int $id, Request $request): JsonResponse
     {
         try {
