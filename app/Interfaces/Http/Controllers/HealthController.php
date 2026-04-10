@@ -20,7 +20,7 @@ class HealthController extends Controller
             'status' => $status,
             'database' => $db ? 'connected' : 'unavailable',
             'redis' => $redis ? 'connected' : 'unavailable',
-            'uptime' => (int) (microtime(true) - LARAVEL_START),
+            'uptime' => defined('LARAVEL_START') ? (int) (microtime(true) - \LARAVEL_START) : 0,
             'version' => config('app.version', '1.0.0'),
         ], $status === 'healthy' ? 200 : 503);
     }
@@ -39,7 +39,7 @@ class HealthController extends Controller
     private function checkRedis(): bool
     {
         try {
-            Redis::ping();
+            Redis::client()->ping();
 
             return true;
         } catch (\Throwable) {
