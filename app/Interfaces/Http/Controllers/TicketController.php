@@ -21,6 +21,23 @@ class TicketController extends Controller
         private TicketRepositoryInterface $ticketRepository,
     ) {}
 
+    #[OA\Get(
+        path: '/tickets',
+        summary: 'List tickets for the authenticated user',
+        security: [['sanctum' => []]],
+        tags: ['Tickets'],
+        responses: [
+            new OA\Response(response: 200, description: 'List of tickets'),
+            new OA\Response(response: 401, description: 'Unauthenticated'),
+        ]
+    )]
+    public function index(Request $request): JsonResponse
+    {
+        $tickets = $this->ticketRepository->findByUser($request->user()->id);
+
+        return response()->json($tickets);
+    }
+
     #[OA\Post(
         path: '/events/{eventId}/tickets/purchase',
         summary: 'Purchase a ticket for an event',
