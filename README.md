@@ -4,6 +4,7 @@ API REST de gestion de billetterie avec paiement Stripe, construite avec Laravel
 
 ![CI](https://github.com/A-Fevre/billetterie-api/actions/workflows/ci.yml/badge.svg)
 ![Coverage](https://img.shields.io/badge/coverage-89%25-brightgreen)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=A-Fevre_billetterie-api&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=A-Fevre_billetterie-api)
 
 ---
 
@@ -230,6 +231,33 @@ docker compose -f docker-compose.monitoring.yml up
 ```
 
 Dashboard Grafana sur http://localhost:3000 (admin/admin).
+
+### Alerting
+
+Deux alertes sont définies dans `monitoring/alerts.yml` et évaluées par Prometheus :
+
+| Alerte | Condition | Sévérité |
+|---|---|---|
+| `AppDown` | API injoignable depuis > 1 min | critical |
+| `HighErrorRate` | Aucun ticket créé depuis > 5 min | warning |
+
+**Canal de notification** : la configuration d'un Alertmanager (email, Slack, webhook) n'a pas été mise en place car elle nécessite un serveur SMTP ou un token Slack actif. En production, l'Alertmanager serait configuré ainsi :
+
+```yaml
+# alertmanager.yml
+receivers:
+  - name: slack
+    slack_configs:
+      - api_url: ${{ secrets.SLACK_WEBHOOK }}
+        channel: '#alerts'
+        title: '{{ .GroupLabels.alertname }}'
+
+route:
+  receiver: slack
+  group_wait: 30s
+```
+
+L'Alertmanager serait ajouté comme service dans `docker-compose.monitoring.yml` et le `prometheus.yml` pointerait vers lui via `alerting.alertmanagers`.
 
 ---
 

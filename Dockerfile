@@ -14,6 +14,11 @@ RUN composer install \
 # ─── Stage 2 : runtime ────────────────────────────────────────────────────────
 FROM php:8.4-fpm-alpine AS runtime
 
+LABEL maintainer="Fevre Adrien <itskiruapc@gmail.com>" \
+      org.opencontainers.image.title="billetterie-api" \
+      org.opencontainers.image.description="API REST de gestion de billetterie" \
+      org.opencontainers.image.source="https://github.com/A-Fevre/billetterie-api"
+
 RUN apk add --no-cache \
     postgresql-client \
     libpq-dev \
@@ -35,6 +40,9 @@ RUN chmod +x /entrypoint.sh
 USER appuser
 
 EXPOSE 9000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD php-fpm -t || exit 1
 
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["php-fpm"]
