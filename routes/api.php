@@ -26,6 +26,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
 
     // Tickets
     Route::middleware('throttle:purchase')->post('/events/{eventId}/tickets/purchase', [TicketController::class, 'purchase']);
+    Route::get('/tickets', [TicketController::class, 'index']);
     Route::get('/tickets/{id}', [TicketController::class, 'show']);
     Route::post('/tickets/{id}/cancel', [TicketController::class, 'cancel']);
 });

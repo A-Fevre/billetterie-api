@@ -37,6 +37,40 @@ class TicketTest extends TestCase
         ]);
     }
 
+    public function test_can_list_own_tickets(): void
+    {
+        TicketModel::factory()->count(3)->create([
+            'user_id' => $this->user->id,
+            'event_id' => $this->event->id,
+        ]);
+
+        $otherUser = User::factory()->create();
+        TicketModel::factory()->create([
+            'user_id' => $otherUser->id,
+            'event_id' => $this->event->id,
+        ]);
+
+        $response = $this->actingAs($this->user)
+            ->getJson('/api/tickets')
+            ->assertStatus(200);
+
+        $this->assertCount(3, $response->json());
+    }
+
+    public function test_list_tickets_returns_empty_when_no_tickets(): void
+    {
+        $this->actingAs($this->user)
+            ->getJson('/api/tickets')
+            ->assertStatus(200)
+            ->assertExactJson([]);
+    }
+
+    public function test_list_tickets_requires_authentication(): void
+    {
+        $this->getJson('/api/tickets')
+            ->assertStatus(401);
+    }
+
     public function test_can_purchase_a_standard_ticket(): void
     {
         Event::fake();
