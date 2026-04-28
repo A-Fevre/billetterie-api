@@ -20,7 +20,9 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertStatus(201)
-            ->assertJsonStructure(['user' => ['id', 'name', 'email'], 'token']);
+            ->assertJsonStructure(['user' => ['id', 'name', 'email']])
+            ->assertJsonMissing(['token'])
+            ->assertCookie('token');
 
         $this->assertDatabaseHas('users', ['email' => 'john@example.com']);
     }
@@ -53,7 +55,9 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertStatus(200)
-            ->assertJsonStructure(['user', 'token']);
+            ->assertJsonStructure(['user'])
+            ->assertJsonMissing(['token'])
+            ->assertCookie('token');
     }
 
     public function test_login_fails_with_wrong_password(): void
