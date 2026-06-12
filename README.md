@@ -135,6 +135,8 @@ L'architecture suit les principes de la **Clean Architecture** : le domaine ne d
 
 ## Design Patterns
 
+> Diagrammes UML complets : [`docs/design-patterns.md`](docs/design-patterns.md)
+
 ### 1. Repository Pattern
 
 **Où** : `app/Domain/Event/EventRepositoryInterface.php`, `app/Domain/Ticket/TicketRepositoryInterface.php`  
